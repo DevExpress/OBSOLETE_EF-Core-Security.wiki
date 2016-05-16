@@ -38,9 +38,12 @@ Now it`s time to define a context and entity classes that make up your model.
         }
         protected override void OnModelCreating(ModelBuilder modelBuilder) {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<Contact>().HasOne(p => p.Department).WithMany(p => p.Contacts).HasForeignKey(p => p.DepartmentId);
-            modelBuilder.Entity<Contact>().HasMany(p => p.ContactTasks).WithOne(p => p.Contact).HasForeignKey(p => p.ContactId);
-            modelBuilder.Entity<DemoTask>().HasMany(p => p.ContactTasks).WithOne(p => p.Task).HasForeignKey(p => p.TaskId);
+            modelBuilder.Entity<Contact>().HasOne(p => p.Department).WithMany(p => p.Contacts).
+    HasForeignKey(p => p.DepartmentId);
+            modelBuilder.Entity<Contact>().HasMany(p => p.ContactTasks).WithOne(p => p.Contact).
+    HasForeignKey(p => p.ContactId);
+            modelBuilder.Entity<DemoTask>().HasMany(p => p.ContactTasks).WithOne(p => p.Task).
+    HasForeignKey(p => p.TaskId);
         }
     }
 
