@@ -1,11 +1,11 @@
 This example illustrate how to create simple console application with EF-Core-Security.  
 
-# Prerequisites. 
+## Prerequisites. 
  
 The following prerequisites are needed to complete this walkthrough: 
 * MS Visual Studio 2013 or MS Visual Studio 2015 
 
-# Create a new project. 
+## Create a new project. 
  
 Open Visual Studio (this walkthrough uses 2015 but you can use any version from 2013 onwards) 
 * File ‣ New ‣ Project... 
@@ -14,13 +14,13 @@ Open Visual Studio (this walkthrough uses 2015 but you can use any version from 
 * Ensure you are targeting .NET Framework 4.5.1 or later 
 * Give the project a name and click OK 
 
-# Install EF-Core-Security. 
+## Install EF-Core-Security. 
  
 First, you need to clone the repository [EF-Core-Security](https://github.com/DevExpress/EF-Core-Security) . For this you can use any git client. After you have got git repository you need to add necessary references in your project. All necessary references located at [EFCore-bin](https://github.com/DevExpress/EF-Core-Security/tree/master/EFCoreSecurity/EFCore-bin) . In the near future, it can be done through Nuget package manager. 
 Note:   
 Please note that currently available EF providers only from our repository. In the future, you can use any EF provider for data access. 
 
-# Create your model. 
+## Create your model. 
  
 Now it`s time to define a context and entity classes that make up your model. 
 * Create DataModel folder 
@@ -46,7 +46,7 @@ Now it`s time to define a context and entity classes that make up your model.
 
 Notice the OnSecuredConfiguring method that is used to specify the provider to use and, optionally, other configuration too. 
 
-# Use your model. 
+## Use your model. 
  
 Now you can use your model to perform a data access. 
 * Open Program.cs 
@@ -102,20 +102,21 @@ SecuritySetUp function contains the code to set up security rules.
             dbContext.Add(userRole);
             dbContext.Add(adminRole);
         }` 
+
 `private static void TaskSecuritySetUp(SecurityRole roleForUser) {
             // "Note" member of task "TopManagement", "Write" and "Draw" will be denied
             roleForUser.AddMemberPermission<EFCoreDemoDbContext, DemoTask>(SecurityOperation.Read, OperationState.Deny, "Note", (db, obj) => obj.PercentCompleted < 50);
             // Task "Hardcode" will be denied
             roleForUser.AddObjectPermission<EFCoreDemoDbContext, DemoTask>(SecurityOperation.Read, OperationState.Deny, (db, obj) => obj.ContactTasks.Any(p => p.Contact.Name == "John"));
-        }
+        }`
 
-        private static void DepartmentSecuritySetUp(SecurityRole roleForUser) {
+`private static void DepartmentSecuritySetUp(SecurityRole roleForUser) {
             // Department "Sales" will be denied
             roleForUser.AddMemberPermission<EFCoreDemoDbContext, Department>(SecurityOperation.Read, OperationState.Deny, "Office", (db, obj) => obj.Title == "Sales");
             roleForUser.AddObjectPermission<EFCoreDemoDbContext, Department>(SecurityOperation.Read, OperationState.Deny, (db, obj) => obj.Contacts.Any(c => c.Name == "Barry"));
-        }
+        }`
 
-        private static void ContactSecuritySetUp(SecurityRole roleForUser) {
+`private static void ContactSecuritySetUp(SecurityRole roleForUser) {
             // "Address" member of contacts "Jack", "Barry" and "Mike" will be denied
             roleForUser.AddMemberPermission<EFCoreDemoDbContext, Contact>(SecurityOperation.Read, OperationState.Deny, "Address", (db, obj) => obj.Department != null && obj.Department.Office == "Texas");
             // Contacts "Zack", "Marina", "Kate" will be denied
@@ -182,6 +183,7 @@ If the user has logged in, then he can access to a data according with his secur
             return false;
         }
     }`
+
 `private static void ListAllContacts(EFCoreDemoDbContext dbContext) {
             int i = 1;
             IEnumerable<Contact> contacts = dbContext.Contacts.Include(c => c.ContactTasks).ThenInclude(ct => ct.Task).Include(c => c.Department);
