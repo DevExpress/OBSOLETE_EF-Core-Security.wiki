@@ -27,9 +27,9 @@ Now it`s time to define a context and entity classes that make up your model.
 * Add context class (EFCoreDemoDbContext.cs) 
 * Add entity classes (Contact.cs, Department.cs, DemoTask.cs, ContactTask.cs) 
  
-`public class EFCoreDemoDbContext : SecurityDbContextWithUsers  {
-        public DbSet<Contact> Contacts { get; set; }
-        public DbSet<Department> Departments { get; set; }
+`public class EFCoreDemoDbContext : SecurityDbContextWithUsers  {\n
+        public DbSet<Contact> Contacts { get; set; }\n
+        public DbSet<Department> Departments { get; set; }\n
         public DbSet<DemoTask> Tasks { get; set; }
         public DbSet<ContactTask> ContactTasks { get; set; }
         protected override void OnSecuredConfiguring(DbContextOptionsBuilder optionsBuilder) {
