@@ -26,7 +26,7 @@ Now it`s time to define a context and entity classes that make up your model.
 * Create DataModel folder 
 * Add context class (EFCoreDemoDbContext.cs) 
 * Add entity classes (Contact.cs, Department.cs, DemoTask.cs, ContactTask.cs) 
- 
+
 public class EFCoreDemoDbContext : SecurityDbContextWithUsers  {
         public DbSet<Contact> Contacts { get; set; }
         public DbSet<Department> Departments { get; set; }
@@ -48,7 +48,6 @@ public class EFCoreDemoDbContext : SecurityDbContextWithUsers  {
             modelBuilder.Entity<DemoTask>().HasMany(p => p.ContactTasks).WithOne(p => p.Task).HasForeignKey(p => p.TaskId);
         }
     }
-
 
 Notice the OnSecuredConfiguring method that is used to specify the provider to use and, optionally, other configuration too. 
 
