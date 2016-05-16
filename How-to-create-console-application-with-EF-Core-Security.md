@@ -27,22 +27,22 @@ Now it`s time to define a context and entity classes that make up your model.
 * Add context class (EFCoreDemoDbContext.cs) 
 * Add entity classes (Contact.cs, Department.cs, DemoTask.cs, ContactTask.cs) 
 
-public class EFCoreDemoDbContext : SecurityDbContextWithUsers  {
-        public DbSet<Contact> Contacts { get; set; }
-        public DbSet<Department> Departments { get; set; }
-        public DbSet<DemoTask> Tasks { get; set; }
-        public DbSet<ContactTask> ContactTasks { get; set; }
-        protected override void OnSecuredConfiguring(DbContextOptionsBuilder optionsBuilder) {
-            base.OnSecuredConfiguring(optionsBuilder);
-            optionsBuilder.UseInMemoryDatabase();
-        }
-        protected override void OnModelCreating(ModelBuilder modelBuilder) {
-            base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<Contact>().HasOne(p => p.Department).WithMany(p => p.Contacts).HasForeignKey(p => p.DepartmentId);
-            modelBuilder.Entity<Contact>().HasMany(p => p.ContactTasks).WithOne(p => p.Contact).HasForeignKey(p => p.ContactId);
-            modelBuilder.Entity<DemoTask>().HasMany(p => p.ContactTasks).WithOne(p => p.Task).HasForeignKey(p => p.TaskId);
-        }
-    }
+`public class EFCoreDemoDbContext : SecurityDbContextWithUsers  {`
+        `public DbSet<Contact> Contacts { get; set; }`
+        `public DbSet<Department> Departments { get; set; }`
+        `public DbSet<DemoTask> Tasks { get; set; }`
+        `public DbSet<ContactTask> ContactTasks { get; set; }`
+        `protected override void OnSecuredConfiguring(DbContextOptionsBuilder optionsBuilder) {`
+            `base.OnSecuredConfiguring(optionsBuilder);`
+            `optionsBuilder.UseInMemoryDatabase();`
+        `}`
+        `protected override void OnModelCreating(ModelBuilder modelBuilder) {`
+            `base.OnModelCreating(modelBuilder);`
+            `modelBuilder.Entity<Contact>().HasOne(p => p.Department).WithMany(p => p.Contacts).HasForeignKey(p => p.DepartmentId);`
+            `modelBuilder.Entity<Contact>().HasMany(p => p.ContactTasks).WithOne(p => p.Contact).HasForeignKey(p => p.ContactId);`
+            `modelBuilder.Entity<DemoTask>().HasMany(p => p.ContactTasks).WithOne(p => p.Task).HasForeignKey(p => p.TaskId);`
+        `}`
+    `}`
 
 Notice the OnSecuredConfiguring method that is used to specify the provider to use and, optionally, other configuration too. 
 
