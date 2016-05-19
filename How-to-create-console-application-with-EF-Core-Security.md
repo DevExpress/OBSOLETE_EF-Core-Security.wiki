@@ -3,7 +3,7 @@ This example illustrate how to create simple console application with EF-Core-Se
 ## Prerequisites.
 
 The following prerequisites are needed to complete this walkthrough: 
-* MS Visual Studio 2013 or MS Visual Studio 2015 
+* MS Visual Studio 2015 
 
 ## Create a new project.
 
