@@ -24,8 +24,10 @@ Please note that currently available EF providers only from our repository. In t
  
 Now it`s time to define a context and entity classes that make up your model. 
 * Create DataModel folder 
-* Add context class (EFCoreDemoDbContext.cs) 
-* Add entity classes (Contact.cs, Department.cs, DemoTask.cs, ContactTask.cs) 
+* Add context class (EFCoreDemoDbContext.cs)
+* Add entity classes (Contact.cs, Department.cs, DemoTask.cs, ContactTask.cs)
+
+EFCoreDemoDbContext code:
 
         public class EFCoreDemoDbContext : SecurityDbContextWithUsers  {
             public DbSet<Contact> Contacts { get; set; }
@@ -49,7 +51,18 @@ Now it`s time to define a context and entity classes that make up your model.
             }
         }
 
+As an example I show below is just the Contact class definition. 
 
+Contact class code:
+
+        public class Contact : BaseSecurityEntity {
+            public int Id { get; set; }
+            public string Name { get; set; }
+            public string Address { get; set; }
+            public int DepartmentId { get; set; }
+            public Department Department { get; set; }
+            public List<ContactTask> ContactTasks { get; set; }
+        }
 
 Notice the OnSecuredConfiguring method that is used to specify the provider to use and, optionally, other configuration too. 
 
