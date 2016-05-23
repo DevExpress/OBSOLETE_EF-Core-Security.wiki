@@ -3,8 +3,8 @@
 
 [How to create an OData service on the server side with EF-Core-Security](https://github.com/DevExpress/EF-Core-Security/wiki/How-to-create-an-OData-service-on-the-server-side-with-EF-Core-Security)
 
-How to create Console Application on client side with EF-Core-Security
+How to create a Console Application on the client side with EF-Core-Security
 
-How to create mobile application based on Android on client side with EF-Core-Security
+How to create a mobile application based on Android on the client side with EF-Core-Security
 
-How to create DevExtreme application on client side with EF-Core-Security
+How to create a DevExtreme application on the client side with EF-Core-Security
