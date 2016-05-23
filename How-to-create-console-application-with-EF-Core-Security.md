@@ -1,6 +1,6 @@
 This example illustrate how to create simple console application with EF-Core-Security.  
 
-You can find the full demo porject here:
+You can find the full demo project here:
 
 [EF-Core-Security/EFCoreSecurityDemos/EFCoreSecurityConsoleDemo](https://github.com/DevExpress/EF-Core-Security/tree/master/EFCoreSecurityDemos/EFCoreSecurityConsoleDemo)
 
