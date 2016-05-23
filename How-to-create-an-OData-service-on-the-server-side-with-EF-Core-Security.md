@@ -31,7 +31,9 @@ This command installs the latest OData NuGet packages.
  
 ## Install EF-Core-Security. 
  
-First, you need to clone the repository [EF-Core-Security](https://github.com/DevExpress/EF-Core-Security) . For this you can use any git client. After you have got git repository you need to add necessary references in your project. All necessary references located at [EFCore-bin](https://github.com/DevExpress/EF-Core-Security/tree/master/EFCoreSecurity/EFCore-bin). In the near future, it can be done through Nuget package manager. Note: 
+First, you need to clone the repository [EF-Core-Security](https://github.com/DevExpress/EF-Core-Security) . For this you can use any git client. After you have got git repository you need to add necessary references in your project. All necessary references located at [EFCore-bin](https://github.com/DevExpress/EF-Core-Security/tree/master/EFCoreSecurity/EFCore-bin). In the near future, it can be done through Nuget package manager. After how you get the EF-Core-Security latest builds, you will need to build them.
+
+Note: 
 Please note that currently available EF providers only from our repository. In the future, you can use any EF provider for data access.
 
 ## Add a Model Classes. 
