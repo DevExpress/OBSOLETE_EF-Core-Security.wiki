@@ -15,7 +15,7 @@ The following prerequisites are needed to complete this walkthrough:
 ## Create a new project.
 
 In Visual Studio, from the File menu, select New > Project. 
-Expand Installed > Templates > Visual C# > Web, and select the ASP.NET Web Application template. Name the project "ProductService".
+Expand Installed > Templates > Visual C# > Web, and select the ASP.NET Web Application template. 
 
 ![](http://media-www-asp.azureedge.net/media/4929282/odata01.png)
 
