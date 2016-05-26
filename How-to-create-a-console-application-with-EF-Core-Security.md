@@ -80,8 +80,8 @@ Now you can use your model to perform a data access.
     
         static void Main(string[] args) {
             Updater.UpdateDatabase();
-            bool isGettingOut = false;
-            while(!isGettingOut) {
+            string enterResult = "";
+            while(enterResult != "Exit") {
                 Console.WriteLine("Choose an action: ");
                 Console.WriteLine("1. LogIn");
                 Console.WriteLine("2. Exit");
@@ -90,7 +90,7 @@ Now you can use your model to perform a data access.
                         Logon();
                         break;
                     case "2":
-                        isGettingOut = true;
+                        enterResult = "Exit";
                         break;
                     default:
                         break;
@@ -169,28 +169,96 @@ After specifying the initial data should be an user authentication. Because EFCo
 
         private static void Logon() {
             using(EFCoreDemoDbContext dbContext = new EFCoreDemoDbContext()) {
-                bool isLoggedOff = false;
-                Console.WriteLine("Choose an action: ");
                 Console.WriteLine("Username: ");
-                string username = Console.ReadLine();
+                string userName = Console.ReadLine();
                 Console.WriteLine("Please enter password: ");
                 string password = Console.ReadLine();
-                while(!isLoggedOff) {
-                    try {
-                        dbContext.Logon(username, password);
-                        isLoggedOff = ViewData(dbContext);
-                    }
-                    catch(Exception exception) {
-                        Console.WriteLine(exception.Message);
-                        isLoggedOff = true;
-                    }
+                try {
+                    dbContext.Logon(userName, password);
+                    ExecuteCRUDOperations(dbContext, userName);
+                }
+                catch(Exception exception) {
+                    Console.WriteLine(exception.Message);
                 }
             }
         }
 
-If the user has logged in, then he can access to a data according with his security permissions. ViewData method is responsible for the data access. 
+If the user has logged in, then he can access to a data according with his security permissions. ExecuteCRUDOperations method is responsible for the data access and executing CRUD operations on the data. 
 
-        private static bool ViewData(EFCoreDemoDbContext dbContext) {
+        private static void ExecuteCRUDOperations(EFCoreDemoDbContext dbContext, string userName) {
+            string enterResult = "";
+            while(enterResult != "LogOff") {
+                Console.WriteLine("Choose an action:");
+                Console.WriteLine(" 1. Create new data");
+                Console.WriteLine(" 2. Read Data");
+                Console.WriteLine(" 3. Write Data");
+                Console.WriteLine(" 4. Delete Data");
+                Console.WriteLine(" 5. LogOff");
+                switch(Console.ReadLine()) {
+                    case "1":
+                        AddNewData(dbContext);
+                        break;
+                    case "2":
+                        ReadData(dbContext);
+                        break;
+                    case "3":
+                        WriteData(dbContext);
+                        break;
+                    case "4":
+                        DeleteData(dbContext);
+                        break;
+                    case "5":
+                        enterResult = "LogOff";
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+    
+Further we will see examples of the realization each from CRUD operations for the Contact object:    
+    
+- Create:
+
+        private static void AddNewData(EFCoreDemoDbContext dbContext) {
+            string enterResult = "";
+            while(enterResult != "Back") {
+                Console.WriteLine("Please choose what data you want to create:");
+                Console.WriteLine(" 1. Create a new Contact");
+                Console.WriteLine(" 2. Create a new Department");
+                Console.WriteLine(" 3. Create a new Task");
+                Console.WriteLine(" 4. Back");
+                switch(Console.ReadLine()) {
+                    case "1":
+                        AddNewContact(dbContext);
+                        break;
+                    case "2":
+                        AddNewDepartment(dbContext);
+                        break;
+                    case "3":
+                        AddNewTask(dbContext);
+                        break;
+                    case "4":
+                        enterResult = "Back";
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        private static void AddNewContact(EFCoreDemoDbContext dbContext) {
+            Console.WriteLine("Enter a name:");
+            Contact contact = new Contact() { Name = Console.ReadLine() };
+            Console.WriteLine("Enter an address:");
+            contact.Address = Console.ReadLine();
+            dbContext.Contacts.Add(contact);
+            dbContext.SaveChanges();
+        }
+
+- Read:
+
+        private static bool ReadData(EFCoreDemoDbContext dbContext) {
             Console.WriteLine("Please choose what data we need to watch:");
             Console.WriteLine(" 1. Contacts");
             Console.WriteLine(" 2. Departments");
@@ -199,19 +267,19 @@ If the user has logged in, then he can access to a data according with his secur
             switch(Console.ReadLine()) {
                 case "1":
                     Console.WriteLine("\nContacts which allow for {0}: ", dbContext.CurrentUser.Name);
-                    ListAllContacts(dbContext);
+                    ViewAllContacts(dbContext);
                     Console.WriteLine("Press any key to return to main menu...");
                     Console.ReadLine();
                     break;
                 case "2":
                     Console.WriteLine("\nDepartments which allow for {0}: ", dbContext.CurrentUser.Name);
-                    ListAllDepartments(dbContext);
+                    ViewAllDepartments(dbContext);
                     Console.WriteLine("Press any key to return to main menu...");
                     Console.ReadLine();
                     break;
                 case "3":
                     Console.WriteLine("\nTasks which allow for {0}: ", dbContext.CurrentUser.Name);
-                    ListAllTasks(dbContext);
+                    ViewAllTasks(dbContext);
                     Console.WriteLine("Press any key to return to main menu...");
                     Console.ReadLine();
                     break;
@@ -222,11 +290,11 @@ If the user has logged in, then he can access to a data according with his secur
             }
             return false;
         }
-    
-        private static void ListAllContacts(EFCoreDemoDbContext dbContext) {
+
+        private static void ViewAllContacts(EFCoreDemoDbContext dbContext) {
             int i = 1;
-            IEnumerable<Contact> contacts = dbContext.Contacts.Include(c => c.ContactTasks).
-                ThenInclude(ct => ct.Task).Include(c => c.Department);
+            IEnumerable<Contact> contacts = dbContext.Contacts.Include(c => c.ContactTasks)
+                .ThenInclude(ct => ct.Task).Include(c => c.Department);
             foreach(Contact contact in contacts) {
                 if(i == 1) {
                     Console.WriteLine("Contacts:");
@@ -268,5 +336,90 @@ If the user has logged in, then he can access to a data according with his secur
 
 Note that all entities in our model are inherited from BaseSecurityEntity and have a special BlockedMembers property which contains a list of blocked members. So we can know which members are blocked and handle a program code to display protected content instead a real values of the blocked members. 
  
+- Write:
 
+        private static void WriteData(EFCoreDemoDbContext dbContext) {
+            string enterResult = "";
+            while(enterResult != "Back") {
+                Console.WriteLine("Choose a data you want to edit:");
+                Console.WriteLine(" 1. Edit contacts");
+                Console.WriteLine(" 2. Edit departments");
+                Console.WriteLine(" 3. Edit tasks");
+                Console.WriteLine(" 4. Back");
+                switch(Console.ReadLine()) {
+                    case "1":
+                        EditContact(dbContext);
+                        break;
+                    case "2":
+                        EditDepartment(dbContext);
+                        break;
+                    case "3":
+                        EditTask(dbContext);
+                        break;
+                    case "4":
+                        enterResult = "Back";
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        private static void EditContact(EFCoreDemoDbContext dbContext) {
+            Console.WriteLine("Enter a name of the contact which you need to edit:");
+            string name = Console.ReadLine();
+            Contact contact = dbContext.Contacts.Where(c => c.Name == name).FirstOrDefault();
+            if(contact != null) {
+                Console.WriteLine("Enter a new name:");
+                contact.Name = Console.ReadLine();
+                Console.WriteLine("Enter a new address:");
+                contact.Address = Console.ReadLine();
+                dbContext.SaveChanges();
+            }
+            else {
+                Console.WriteLine("Object is not found.");
+            }
+        }
+
+- Delete:
+
+        private static void DeleteData(EFCoreDemoDbContext dbContext) {
+            string enterResult = "";
+            while(enterResult != "Back") {
+                Console.WriteLine("Choose a data you want to delete:");
+                Console.WriteLine(" 1. Delete a contact");
+                Console.WriteLine(" 2. Delete a department");
+                Console.WriteLine(" 3. Delete a task");
+                Console.WriteLine(" 4. Back");
+                switch(Console.ReadLine()) {
+                    case "1":
+                        DeleteContact(dbContext);
+                        break;
+                    case "2":
+                        DeleteDepartment(dbContext);
+                        break;
+                    case "3":
+                        DeleteTask(dbContext);
+                        break;
+                    case "4":
+                        enterResult = "Back";
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        private static void DeleteContact(EFCoreDemoDbContext dbContext) {
+            Console.WriteLine("Enter a name of the contact which you need to delete:");
+            string name = Console.ReadLine();
+            Contact contact = dbContext.Contacts.Where(c => c.Name == name).FirstOrDefault();
+            if(contact != null) {
+                dbContext.Contacts.Remove(contact);
+                dbContext.SaveChanges();
+            }
+            else {
+                Console.WriteLine("Object is not found.");
+            }
+        }
  
