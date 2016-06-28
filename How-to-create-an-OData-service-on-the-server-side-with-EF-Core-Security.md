@@ -41,7 +41,7 @@ Please note that currently available EF providers only from our repository. In t
 Here we add a context class and entity classes which describe an entity model. By convention, model classes are placed in the Models folder, but you don’t have to follow this convention in your own projects. 
 - Add context class (EFCoreDemoDbContext.cs) 
 - Add entity classes (Contact.cs, Department.cs, DemoTask.cs, ContactTask.cs)
-
+```csharp
         public class EFCoreDemoDbContext : SecurityDbContextWithUsers  {
             public DbSet<Contact> Contacts { get; set; }
             public DbSet<Department> Departments { get; set; }
@@ -61,13 +61,13 @@ Here we add a context class and entity classes which describe an entity model. B
                     HasForeignKey(p => p.TaskId);
             }
         }
-
+```
 Notice the OnSecuredConfiguring method that is used to specify the provider to use and, optionally, other configuration too.
 
 ## Configure the OData Endpoint.
 
 Open the file App_Start/WebApiConfig.cs. Then add the following code to the Register method: 
-
+```csharp
         public static class WebApiConfig {
             public static void Register(HttpConfiguration config) {
                 config.MapODataServiceRoute(
@@ -92,7 +92,7 @@ Open the file App_Start/WebApiConfig.cs. Then add the following code to the Regi
                 return edmModel;
             }
         }
-
+```
 This code does two things: 
 - Creates an Entity Data Model (EDM). 
 - Adds a route.
@@ -110,7 +110,7 @@ A controller is a class that handles HTTP requests. You create a separate contro
 In Solution Explorer, right-click the Controllers folder and select Add > Class. Name the class ContactsController. 
 
 Replace the boilerplate code in ProductsController.cs with the following.
-
+```csharp
         public class ContactsController : ODataController {
             EFCoreDemoDbContext contactContext = new EFCoreDemoDbContext();
             private bool ContactExists(int key) {
@@ -121,7 +121,7 @@ Replace the boilerplate code in ProductsController.cs with the following.
                 base.Dispose(disposing);
             }
         }
-
+```
 The controller uses the EFCoreDemoDbContext class to access the database using EF. Notice that the controller overrides the Dispose method to dispose of the EFCoreDemoDbContext. 
 
 This is the starting point for the controller. Next, we'll add methods for all of the CRUD operations.
@@ -129,7 +129,7 @@ This is the starting point for the controller. Next, we'll add methods for all o
 ## Querying the Entity Set.
 
 Add the following methods to ContactsController.
-
+```csharp
         [EnableQuery]
         public IQueryable<Contact> Get() {
             IQueryable<Contact> result = contactContext.Contacts
@@ -147,7 +147,7 @@ Add the following methods to ContactsController.
                 .ThenInclude(ct => ct.Task);
             return result;
         }
-
+```
 The parameterless version of the Get method returns the entire Products collection. The Get method with a key parameter looks up a product by its key (in this case, the Id property). 
 
 The [EnableQuery] attribute enables clients to modify the query, by using query options such as $filter, $sort, and $page.
@@ -155,7 +155,7 @@ The [EnableQuery] attribute enables clients to modify the query, by using query 
 ## Adding an Entity to the Entity Set.
 
 To enable clients to add a new product to the database, add the following method to ContactController. 
-
+```csharp
         public async Task<IHttpActionResult> Post(Contact contact) {
             if(!ModelState.IsValid) {
                 return BadRequest(ModelState);
@@ -164,7 +164,7 @@ To enable clients to add a new product to the database, add the following method
             await contactContext.SaveChangesAsync();
             return Created(contact);
         }
-
+```
 ## Updating an Entity.
 
 OData supports two different semantics for updating an entity, PATCH and PUT. 
@@ -173,7 +173,7 @@ OData supports two different semantics for updating an entity, PATCH and PUT.
 The disadvantage of PUT is that the client must send values for all of the properties in the entity, including values that are not changing. 
 
 In any case, here is the code for both PATCH and PUT methods:
-
+```csharp
         public async Task<IHttpActionResult> Patch([FromODataUri] int key, Delta<Contact> contact) {
             if(!ModelState.IsValid) {
                 return BadRequest(ModelState);
@@ -217,13 +217,13 @@ In any case, here is the code for both PATCH and PUT methods:
             }
             return Updated(contact);
         }
-
+```
 In the case of PATCH, the controller uses the Delta<T> type to track the changes.
 
 ## Deleting an Entity. 
  
 To enable clients to delete a product from the database, add the following method to ContactsController.
-
+```csharp
         public async Task<IHttpActionResult> Delete([FromODataUri] int key) {
             var contact = await contactContext.Contacts.FirstOrDefaultAsync(p => p.Id == key);
             if(contact == null) {
@@ -233,7 +233,7 @@ To enable clients to delete a product from the database, add the following metho
             await contactContext.SaveChangesAsync();
             return StatusCode(HttpStatusCode.NoContent);
         }
-
+```
 ## Securing OData Services using Basic Authentication with Custom Credentials
 
 In the case where the username and password provided by the client are authenticated on the server side by querying a database you need to implement a custom HTTP module and register it for use by the IIS application.
@@ -243,7 +243,7 @@ In the case where the username and password provided by the client are authentic
 A Custom HTTP Module is used to pull out the username and password from the request headers. You can then perform whatever validation you want need in order to authenticate these credentials. Typically, you will define the class that performs the actual username/password authentication separately from the module which acquires the values, referred to as an authentication provider. We will show the implementation and use of both these classes. 
 
 With your project open, add a new Class (we called ours BasicAuthModule.cs). An HTTP module is defined by implementing the IHttpModule interface which contains two methods: Init and Dispose. Within the Init event, you are going to register a handler for the AuthenticateRequest event. 
-
+```csharp
         public class BasicAuthModule : IHttpModule {
             public void Init(HttpApplication app) {
                 app.AuthenticateRequest += new EventHandler(app_AuthenticateRequest);
@@ -270,7 +270,7 @@ With your project open, add a new Class (we called ours BasicAuthModule.cs). An 
             }
             public void Dispose() { }
         }
-
+```
 The handler itself is where you define your actual authentication work. The work you need to do amounts ensuring that an Authorization header was provided (again sending an HTTP error response if it is not) and finally performing the actual validation of the username and password using your authentication provider.  
 
 Notice in the above that we craft a specific error response following standard HTTP error codes: 
@@ -284,7 +284,7 @@ In the previous code sample, we leveraged a custom authentication provider calle
 To create an authentication provider such as this, we simple add a new class to the project and implement methods to support authentication. For our sample, we expose a single public static method Authenticate for use by the HTTP module.
 
 The first step is to acquire the value of the Authorization header, and then we use that to authenticate. Observe that when authentication succeeds, we set the CurrentUser of the WebApiApplication. So we will be able to gain access to the user in our controllers:
-
+```csharp
         public static bool Authenticate(WebApiApplication app) {
             HttpContext context = app.Context;
             string authHeader = context.Request.Headers["Authorization"];
@@ -295,9 +295,9 @@ The first step is to acquire the value of the Authorization header, and then we 
             }
             return false;
         }
-
+```
 Next, we need to attempt to parse that header and authenticate the user. We wrap an authenticated user in an ISecurityUser.
-
+```csharp
         private static bool TryGetPrincipal(string authHeader, out ISecurityUser user) {
             string userName;
             string password;
@@ -307,9 +307,9 @@ Next, we need to attempt to parse that header and authenticate the user. We wrap
             user = null;
             return false;
         }
-
+```
 To actually parse the authorization header string, we need to get at the Base64 encoded portion of it (remember the value looks like Basic+YWRtaW46ZnNkYQ), decode it and then split it into a username string and password string. These three steps are highlighted below:
-
+```csharp
         private static bool TryParseAuthorizationHeader(string authHeader, out string user, out string password) {
             user = "";
             password = "";
@@ -326,9 +326,9 @@ To actually parse the authorization header string, we need to get at the Base64 
             password = creds[1];
             return true;
         }
-
+```
 With our username and password in hand, we can perform whatever validation required to properly authenticate. EFCoreDemoDbContext has the GetUserByCredentials method which allow to get ISecurityUser object. If you happen to find a user with the same name and password, the function indicates that the authentication is successful and return the user. If the user was not found, the function returns false, causing the authentication error.
-
+```csharp
         private static bool TryAuthenticate(string userName, string password, out ISecurityUser securityUser) {
             EFCoreDemoDbContext dbContext = new EFCoreDemoDbContext();
             ISecurityUser user = dbContext.GetUserByCredentials(userName, password);
@@ -341,11 +341,11 @@ With our username and password in hand, we can perform whatever validation requi
                 return false;
             }
         }
-
+```
 ## Registering the Module
 
 We still have one more step left before being able to leverage the custom HTTP module- we need to add an entry for it in web.config that tells the web server to use it in the request processing pipeline that leads up to our OData Service.  This is a matter of adding the following line to the system.webServer\modules node:
-
+```csharp
         public static class WebApiConfig
         {
             public static void Register(HttpConfiguration config)
@@ -372,13 +372,13 @@ We still have one more step left before being able to leverage the custom HTTP m
                 return edmModel;
             }
         }
-
+```
 ## Add a checking of the user in the controllers
 
 When a request come in the controller, before approaching to an appropriate method, there must be the user authentication in the context of the current controller. For this, we will be use the user instance from application.CurrentUser, was initialized earlier, and the Logon method of the context, which gets the ISecurityUser user as parameter. 
 
 Add the following code in the controller constructor:
-
+```csharp
         public ContactsController() {
             ISecurityApplication application = HttpContext.Current.ApplicationInstance as ISecurityApplication;
             if(application != null) {
@@ -388,11 +388,11 @@ Add the following code in the controller constructor:
                 }
             }
         }
-
+```
 ## Setting the initial data of data model and security rules
 
 To set the initial data we call the UpdateDatabase method of the Updater static class, where happens the data initialization. 
-
+```csharp
         protected void Application_Start()
         {
             GlobalConfiguration.Configure(WebApiConfig.Register);
@@ -408,9 +408,9 @@ To set the initial data we call the UpdateDatabase method of the Updater static 
                 SecuritySetUp(dbContext);
                 dbContext.SaveChanges();
            }
-
+```
 The methods, such as the CreateITDepartmentModel method, set the initial data of the data model for the each department.
-
+```csharp
         private static void CreateITDepartmentModel(EFCoreDemoDbContext dbContext) {
             Department itDepartment = new Department() {
                 Title = "IT",
@@ -474,9 +474,9 @@ The methods, such as the CreateITDepartmentModel method, set the initial data of
             dbContext.Contacts.Add(developer);
             dbContext.Departments.Add(itDepartment);
         }
-
+```
 The SecuritySetUp method sets the initial data of the security system. The method creates two users(administrator and simple user) with two roles, and add some security rules inside the methods, such as ContactSecuritySetUp, for each entity type.
-
+```csharp
         private static void ContactSecuritySetUp(SecurityRole roleForUser) {
             roleForUser.AddMemberPermission<EFCoreDemoDbContext, Contact>(SecurityOperation.Read, 
                 OperationState.Deny, "Address", (db, obj) => obj.Department != null && obj.Department.Office == "Texas");
@@ -487,3 +487,4 @@ The SecuritySetUp method sets the initial data of the security system. The metho
             roleForUser.AddObjectPermission<EFCoreDemoDbContext, Contact>(SecurityOperation.Read, 
                 OperationState.Deny, (db, obj) => obj.ContactTasks.Any(p => p.Task.Description == "Draw"));
         }
+```
