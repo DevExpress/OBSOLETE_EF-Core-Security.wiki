@@ -20,8 +20,7 @@ Open Visual Studio (this walkthrough uses 2015 but you can use any version from 
 
 ## Install EF-Core-Security
  
-First, you need to clone the repository [EF-Core-Security](https://github.com/DevExpress/EF-Core-Security) . For this you can use any git client. After you have got git repository you need to add necessary references in your project. All necessary references located at [EFCore-bin](https://github.com/DevExpress/EF-Core-Security/tree/master/EFCoreSecurity/EFCore-bin) . In the near future, it can be done through Nuget package manager. 
-After how you get the EF Core Security latest builds, you will need to build them.
+First, you need to clone the repository [EF-Core-Security](https://github.com/DevExpress/EF-Core-Security) . For this you can use any git client. After you have got git repository you need to add necessary references in your project. You need to add referencies to EF Core NuGet packages (Microsoft.EntityFrameworkCore, Microsoft.EntityFrameworkCore.SqlServer etc).
 
 Note:   
 Please note that currently available EF providers only from our repository. In the future, you can use any EF provider for data access.
@@ -34,7 +33,7 @@ Now it`s time to define a context and entity classes that make up your model.
 * Add entity classes (Contact.cs, Department.cs, DemoTask.cs, ContactTask.cs)
 
 EFCoreDemoDbContext code:
-
+```csharp
         public class EFCoreDemoDbContext : SecurityDbContextWithUsers  {
             public DbSet<Contact> Contacts { get; set; }
             public DbSet<Department> Departments { get; set; }
@@ -56,11 +55,11 @@ EFCoreDemoDbContext code:
                     HasForeignKey(p => p.TaskId);
             }
         }
-
+```
 As an example I show below is just the Contact class definition. 
 
 Contact class code:
-
+```csharp
         public class Contact : BaseSecurityEntity {
             public int Id { get; set; }
             public string Name { get; set; }
@@ -69,7 +68,7 @@ Contact class code:
             public Department Department { get; set; }
             public List<ContactTask> ContactTasks { get; set; }
         }
-
+```
 Notice the OnSecuredConfiguring method that is used to specify the provider to use and, optionally, other configuration too. 
 
 ## Use your model
@@ -77,7 +76,7 @@ Notice the OnSecuredConfiguring method that is used to specify the provider to u
 Now you can use your model to perform a data access. 
 * Open Program.cs 
 * Replace the contents of the file with the following code 
-    
+```csharp    
         static void Main(string[] args) {
             Updater.UpdateDatabase();
             string enterResult = "";
@@ -97,9 +96,9 @@ Now you can use your model to perform a data access.
                 }
             }
         }
-
+```
 Updater is a static class which used to specify the initial data in database.  
-
+```csharp
         public static void UpdateDatabase() {
             EFCoreDemoDbContext dbContext = new EFCoreDemoDbContext();
             CreateITDepartmentModel(dbContext);
@@ -108,10 +107,10 @@ Updater is a static class which used to specify the initial data in database.
             SecuritySetUp(dbContext);
             dbContext.SaveChanges();
         } 
-
+```
 CreateITDepartmentModel, CreateSalesDepartmentModel, CreateProductionDepartmentModel functions contain a code to create and to add the initial data into the context.  
 SecuritySetUp function contains the code to set up security rules. 
-
+```csharp
         private static void SecuritySetUp(EFCoreDemoDbContext dbContext) {
             SecurityUser user = new SecurityUser() { Name = "John", Password = "John" };
             SecurityRole roleForUser = new SecurityRole();
@@ -164,9 +163,9 @@ SecuritySetUp function contains the code to set up security rules.
             roleForUser.AddObjectPermission<EFCoreDemoDbContext, Contact>(SecurityOperation.Read, 
                 OperationState.Deny, (db, obj) => obj.ContactTasks.Any(p => p.Task.Description == "Draw"));
         }
-
+```
 After specifying the initial data should be an user authentication. Because EFCoreDemoDbContext has been inherited from SecurityDbContextWithUsers we can use Logon method of context to authenticate the user by username and password. 
-
+```csharp
         private static void Logon() {
             using(EFCoreDemoDbContext dbContext = new EFCoreDemoDbContext()) {
                 Console.WriteLine("Username: ");
@@ -182,9 +181,9 @@ After specifying the initial data should be an user authentication. Because EFCo
                 }
             }
         }
-
+```
 If the user has logged in, then he can access to a data according with his security permissions. ExecuteCRUDOperations method is responsible for the data access and executing CRUD operations on the data. 
-
+```csharp
         private static void ExecuteCRUDOperations(EFCoreDemoDbContext dbContext, string userName) {
             string enterResult = "";
             while(enterResult != "LogOff") {
@@ -215,11 +214,11 @@ If the user has logged in, then he can access to a data according with his secur
                 }
             }
         }
-    
+```
 Further we will see examples of the realization each from CRUD operations for the Contact object:    
     
 - Create:
-
+```csharp
         private static void AddNewData(EFCoreDemoDbContext dbContext) {
             string enterResult = "";
             while(enterResult != "Back") {
@@ -255,9 +254,9 @@ Further we will see examples of the realization each from CRUD operations for th
             dbContext.Contacts.Add(contact);
             dbContext.SaveChanges();
         }
-
+```
 - Read:
-
+```csharp
         private static bool ReadData(EFCoreDemoDbContext dbContext) {
             Console.WriteLine("Please choose what data we need to watch:");
             Console.WriteLine(" 1. Contacts");
@@ -333,11 +332,11 @@ Further we will see examples of the realization each from CRUD operations for th
                 i++;
             }
         }
-
+```
 Note that all entities in our model are inherited from BaseSecurityEntity and have a special BlockedMembers property which contains a list of blocked members. So we can know which members are blocked and handle a program code to display protected content instead a real values of the blocked members. 
  
 - Write:
-
+```csharp
         private static void WriteData(EFCoreDemoDbContext dbContext) {
             string enterResult = "";
             while(enterResult != "Back") {
@@ -380,9 +379,9 @@ Note that all entities in our model are inherited from BaseSecurityEntity and ha
                 Console.WriteLine("Object is not found.");
             }
         }
-
+```
 - Delete:
-
+```csharp
         private static void DeleteData(EFCoreDemoDbContext dbContext) {
             string enterResult = "";
             while(enterResult != "Back") {
@@ -422,4 +421,4 @@ Note that all entities in our model are inherited from BaseSecurityEntity and ha
                 Console.WriteLine("Object is not found.");
             }
         }
- 
+ ```
