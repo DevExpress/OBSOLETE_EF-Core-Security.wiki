@@ -39,9 +39,9 @@ In the Add New Item dialog, select Visual C# Items > Code > OData Client. Name t
 At this point, you’ll get an error, which you can ignore. Visual Studio automatically runs the template, but the template needs some configuration settings first. 
 
 Open the file ContactClient.tt. In the Configuration static class, paste in the URI from the EFCoreSecurityODataService project. For example: 
-
+```csharp
         public const string MetadataDocumentUri = http://localhost:54342/;
-
+```
 ![](https://devexpress-my.sharepoint.com/personal/anton_shabunin_devexpress_com/_layouts/15/guestaccess.aspx?guestaccesstoken=NCIgiLrxgmPZiSgk%2bkjKzU8hX70yWJV7o%2bvqXP1x9qU%3d&docid=1255db8d032114171879b7aba76e1a994)
 
 Run the template again. In Solution Explorer, right click the ContactClient.tt file and select Run Custom Tool. 
@@ -55,7 +55,7 @@ If in this stage the errors appear again then just copy a code from the [Contact
 ## Use the Service Proxy to Call the OData Service
 
 Now, we get a proxy in the Main method of the Program.cs file for further usage. In the Uri we also specify the uri from the EFCoreSecurityODataService project.
-
+```csharp
         static void Main(string[] args) {
             Uri serviceUri = new Uri("http://localhost:54342/");
             Container container = new Container(serviceUri);
@@ -77,9 +77,9 @@ Now, we get a proxy in the Main method of the Program.cs file for further usage.
                 }
             }
         }
-
+```
 Next, In the Logon method we create the NetworkCredentials to send to the server inside the HTTP header of the request. Also we handle possible errors, received in server answers, such as the incorrect user credentials and an attempt of the entry without providing of the credentials.
-
+```csharp
         private static void Logon(Container container) {
             Console.WriteLine("Username: ");
             string userName = Console.ReadLine();
@@ -100,9 +100,9 @@ Next, In the Logon method we create the NetworkCredentials to send to the server
                 }
             }
         }
-
+```
 If the user has logged in, then he can access to a data according with his security permissions. ExecuteCRUDOperations method is responsible for the data access and executing CRUD operations on the data. 
-
+```csharp
         private static void ExecuteCRUDOperations(Container container, string userName) {
             string enterResult = "";
             while(enterResult != "LogOff") {
@@ -133,11 +133,11 @@ If the user has logged in, then he can access to a data according with his secur
                 }
             }
         }
-
+```
 Further we will see examples of the realization each from CRUD operations for the Contact object. 
 
 Create:
-
+```csharp
         private static void AddNewData(Container container) {
             string enterResult = "";
             while(enterResult != "Back") {
@@ -176,9 +176,9 @@ Create:
                 Console.WriteLine("Response: {0}", operationResponse.StatusCode);
             }
         }
-
+```
 Read:
-
+```csharp
         private static bool ReadData(Container container, string userName) {
             Console.WriteLine("Please choose what data we need to watch:");
             Console.WriteLine(" 1. Contacts");
@@ -255,9 +255,9 @@ Read:
                 i++;
             }
         }
-
+```
 Write:
-
+```csharp
         private static void WriteData(Container container) {
             string enterResult = "";
             while(enterResult != "Back") {
@@ -304,9 +304,9 @@ Write:
                 Console.WriteLine("Object is not found.");
             }
         }
-
+```
 Delete:
-
+```csharp
         private static void DeleteData(Container container) {
             string enterResult = "";
             while(enterResult != "Back") {
@@ -349,3 +349,4 @@ Delete:
                 Console.WriteLine("Object is not found.");
             }
         }
+```
