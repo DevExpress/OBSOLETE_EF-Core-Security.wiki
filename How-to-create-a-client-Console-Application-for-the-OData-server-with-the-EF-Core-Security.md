@@ -1,44 +1,44 @@
-In the previous [tutorial](https://github.com/DevExpress/EF-Core-Security/wiki/How-to-create-an-OData-service-on-the-server-side-with-EF-Core-Security), you created a basic OData service that supports CRUD operations. Now let's create a client for the service.
+In the previous [tutorial](https://github.com/DevExpress/EF-Core-Security/wiki/How-to-create-an-OData-service-on-the-server-side-with-EF-Core-Security), you created the basic OData service that supports CRUD operations. In this tutorial, a client for this service is created.
 
 ## Prerequisites
 
-The following prerequisites are needed to complete this walkthrough: 
+The following prerequisites are required to follow this tutorial: 
 - MS Visual Studio 2015 
-- An OData service, created in previous tutorial
+- The OData service created in previous tutorial
 
 ## Create a new project
 
-Start a new instance of Visual Studio and create a new console application project. In the New Project dialog, select Installed > Templates >Visual C# > Windows Desktop, and select the Console Application template. Name the project "EFCoreSecurityODataConsoleClient"
+Start Visual Studio. In the New Project dialog, select Installed > Templates > Visual C# > Windows Desktop, and choose the Console Application template to create a new console application project. Set the project name to "EFCoreSecurityODataConsoleClient".
 
 ![](https://devexpress-my.sharepoint.com/personal/anton_shabunin_devexpress_com/_layouts/15/guestaccess.aspx?guestaccesstoken=6Tu6aHIGXsbhk1HVd%2b2alC75kTJaQULSms%2brZS1nEUY%3d&docid=18d405c3df08047cb8c4be3096e364047)
 
 ## Install the OData Client Code Generator
 
-From the Tools menu, select Extensions and Updates. Select Online > Visual Studio Gallery. In the search box, search for "OData Client Code Generator". Click Download to install the VSIX. You might be prompted to restart Visual Studio.
+In the Tools menu, select Extensions and Updates. Click Online > Visual Studio Gallery. In the search box, search for "OData Client Code Generator". Click Download to install the VSIX. You might be prompted to restart Visual Studio.
 
 ![](http://media-www-asp.azureedge.net/media/4929312/odata07.png)
 
 ## Run the OData Service Locally
 
-Run the EFCoreSecurityODataService project from Visual Studio. By default, Visual Studio launches a browser to the application root. Note the URI; you will need this in the next step. Leave the application running.
+Run the EFCoreSecurityODataService project from Visual Studio. By default, Visual Studio opens the application root in browser. Copy the URI, you will need it in the next step. Keep the application running in background.
 
 ![](https://devexpress-my.sharepoint.com/personal/anton_shabunin_devexpress_com/_layouts/15/guestaccess.aspx?guestaccesstoken=js65y05oO13hDU7u7LP43o1%2bIb9NpEyGEEVzU0AAGM0%3d&docid=12ec048bde78043f896ee22c31301a12f)
 
 ## Generate the Service Proxy
 
-The service proxy is a .NET class that defines methods for accessing the OData service. The proxy translates method calls into HTTP requests. You will create the proxy class by running a T4 template. 
+The service proxy is a .NET class that defines methods for accessing the OData service. The proxy translates method calls into HTTP requests. You can create the proxy class by running a T4 template. 
 
 Right-click the project. Select Add > New Item.
 
 ![](https://devexpress-my.sharepoint.com/personal/anton_shabunin_devexpress_com/_layouts/15/guestaccess.aspx?guestaccesstoken=B4P3fgOsxbP3t2%2bAGxDvcsxzlChurFXBLm6svMX9UtE%3d&docid=18fa0f5418b784edcaa067ced97affa0c)
 
-In the Add New Item dialog, select Visual C# Items > Code > OData Client. Name the template "ProductClient.tt". Click Add and click through the security warning.
+In the Add New Item dialog, select Visual C# Items > Code > OData Client. Set the template name to "ProductClient.tt". Click Add and accept the security warning.
 
 ![](https://devexpress-my.sharepoint.com/personal/anton_shabunin_devexpress_com/_layouts/15/guestaccess.aspx?guestaccesstoken=24I9kWp9QgEDfseMg%2bRMA4P17cxeSCfITtqy4LNKO3o%3d&docid=129acd51e41f444e596e9b9316d18ab9e)
 
-At this point, you’ll get an error, which you can ignore. Visual Studio automatically runs the template, but the template needs some configuration settings first. 
+At this point, you will get an error, which you can ignore. Visual Studio automatically runs the template, but the template needs some configuration changes. 
 
-Open the file ContactClient.tt. In the Configuration static class, paste in the URI from the EFCoreSecurityODataService project. For example: 
+Open the ContactClient.tt file. In the Configuration static class, assign the URI copied from the EFCoreSecurityODataService project to the MetadataDocumentUri constant.
 ```csharp
         public const string MetadataDocumentUri = http://localhost:54342/;
 ```
@@ -46,15 +46,15 @@ Open the file ContactClient.tt. In the Configuration static class, paste in the 
 
 Run the template again. In Solution Explorer, right click the ContactClient.tt file and select Run Custom Tool. 
 
-The template creates a code file named ContactClient.cs that defines the proxy. As you develop your app, if you change the OData endpoint, run the template again to update the proxy.
+The template creates a code file named ContactClient.cs that defines the proxy. If you change the OData endpoint in the future, re-run the template to update the proxy.
 
 ![](https://devexpress-my.sharepoint.com/personal/anton_shabunin_devexpress_com/_layouts/15/guestaccess.aspx?guestaccesstoken=4aet6rSPz97IbUrVz%2bwT49uSb1GBpLDSmJkY9dSeINs%3d&docid=157e4f85bb03e4e3fb07cd3adaa267b7c)
 
-If in this stage the errors appear again then just copy a code from the [ContactClient.cs file] (https://github.com/DevExpress/EF-Core-Security/blob/master/EFCoreSecurityDemos/EFCoreSecurityODataConsoleClient/EFCoreSecurityODataConsoleClient/ContactClient.cs). 
+If the errors occurs again, then copy the code from the [ContactClient.cs file] (https://github.com/DevExpress/EF-Core-Security/blob/master/EFCoreSecurityDemos/EFCoreSecurityODataConsoleClient/EFCoreSecurityODataConsoleClient/ContactClient.cs). 
 
 ## Use the Service Proxy to Call the OData Service
 
-Now, we get a proxy in the Main method of the Program.cs file for further usage. In the Uri we also specify the uri from the EFCoreSecurityODataService project.
+Now, you have the proxy in the Main method of the Program.cs file for further usage. In the Uri constuctor, the URI from the EFCoreSecurityODataService project is used agai.
 ```csharp
         static void Main(string[] args) {
             Uri serviceUri = new Uri("http://localhost:54342/");
@@ -78,7 +78,7 @@ Now, we get a proxy in the Main method of the Program.cs file for further usage.
             }
         }
 ```
-Next, In the Logon method we create the NetworkCredentials to send to the server inside the HTTP header of the request. Also we handle possible errors, received in server answers, such as the incorrect user credentials and an attempt of the entry without providing of the credentials.
+Next, create the NetworkCredentials to send to the server inside the HTTP header of the request in the Logon method. Also handle possible errors received in server answers, such as the incorrect user credentials and an attempt of the entry without providing of the credentials.
 ```csharp
         private static void Logon(Container container) {
             Console.WriteLine("Username: ");
@@ -101,7 +101,7 @@ Next, In the Logon method we create the NetworkCredentials to send to the server
             }
         }
 ```
-If the user has logged in, then he can access to a data according with his security permissions. ExecuteCRUDOperations method is responsible for the data access and executing CRUD operations on the data. 
+If the user has logged in, then he/she can access data according to the corresponding security permissions. The ExecuteCRUDOperations method accesses the data and executes CRUD operations on it. 
 ```csharp
         private static void ExecuteCRUDOperations(Container container, string userName) {
             string enterResult = "";
@@ -134,7 +134,7 @@ If the user has logged in, then he can access to a data according with his secur
             }
         }
 ```
-Further we will see examples of the realization each from CRUD operations for the Contact object. 
+Beliw are the examples of each CRUD operations implementations for the Contact object. 
 
 Create:
 ```csharp
