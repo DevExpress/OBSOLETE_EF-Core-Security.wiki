@@ -341,34 +341,9 @@ With the username and password, you can perform validation required for proper a
 ```
 ## Registering the Module
 
-The final step before being able to leverage the custom HTTP module is to add an entry in the Web.config file that tells the web server to use the module in the request processing pipeline leading to the OData Service.  Add the following line to the system.webServer\modules node:
-```csharp
-        public static class WebApiConfig
-        {
-            public static void Register(HttpConfiguration config)
-            {
-                config.MapODataServiceRoute(
-                    routeName: "ODataRoute",
-                    routePrefix: null,
-                    model: GetEdmModel());
-            }
-            private static IEdmModel GetEdmModel() {
-                ODataConventionModelBuilder builder = new ODataConventionModelBuilder();
-                builder.EntitySet<Contact>("Contacts");
-                builder.EntitySet<DemoTask>("Tasks");
-                builder.EntitySet<ContactTask>("ContactTasks");
-                builder.EntitySet<Department>("Departments");
- 
-                foreach(var type in builder.StructuralTypes) {
-                    if(typeof(ISecurityEntity).IsAssignableFrom(type.ClrType)) {
-                        type.AddCollectionProperty(typeof(ISecurityEntity).GetProperty("BlockedMembers"));
-                    }
-                }
-
-                IEdmModel edmModel = builder.GetEdmModel();
-                return edmModel;
-            }
-        }
+The final step before being able to leverage the custom HTTP module is to add an entry in the Web.config file that tells the web server to use the module in the request processing pipeline leading to the OData Service.  Add the following line to the system.webServer\modules section.
+```xml
+        <add name="BasicAuthModule" type="SampleWCFDataService.BasicAuthModule"/>
 ```
 ## Access the user in the controllers
 
