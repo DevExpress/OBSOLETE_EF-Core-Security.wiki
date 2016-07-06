@@ -22,7 +22,7 @@ First, clone the [EF-Core-Security](https://github.com/DevExpress/EF-Core-Securi
 Note:   
 Currently, you can use EF providers from our repository only. In the future updates, it will be possible to use any EF provider for data access.
 
-## Create your model
+## Create the Data Model
  
 Now you can define your data model - create a context and entity classes. 
 * Create the DataModel folder 
@@ -66,7 +66,7 @@ Contact class code:
             public List<ContactTask> ContactTasks { get; set; }
         }
 ```
-The OnSecuredConfiguring method that is used to specify the provider and, optionally, other configuration settings. 
+The OnSecuredConfiguring method is used to specify the provider and, optionally, other configuration settings. 
 
 ## Use the Data Model
  
